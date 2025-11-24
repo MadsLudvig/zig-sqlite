@@ -25,10 +25,14 @@ const mem = std.mem;
 // this tool is intended to automate all these modifications.
 
 fn readOriginalData(allocator: mem.Allocator, path: []const u8) ![]const u8 {
+    var threaded: std.Io.Threaded = .init(allocator);
+    defer threaded.deinit();
+    const io = threaded.io();
+
     var file = try std.fs.cwd().openFile(path, .{});
     defer file.close();
     var buf: [1024]u8 = undefined;
-    var reader = file.reader(&buf);
+    var reader = file.reader(io, &buf);
 
     const data = reader.interface.readAlloc(allocator, 1024 * 1024);
     return data;
